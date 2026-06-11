@@ -1,10 +1,27 @@
 import axios from 'axios'
 
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
-  timeout: 10000,
+  baseURL: `${BASE}/api/v1`,
+  timeout: 15000,
   headers: { 'Content-Type': 'application/json' },
 })
+
+// ── Token refresh queue ────────────────────────────────────────────────
+let isRefreshing = false
+let failedQueue = []
+
+function processQueue(error, token = null) {
+  failedQueue.forEach((p) => (error ? p.reject(error) : p.resolve(token)))
+  failedQueue = []
+}
+
+function redirectToLogin() {
+  localStorage.removeItem('access_token')
+  localStorage.removeItem('refresh_token')
+  window.location.href = '/login'
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
@@ -14,32 +31,117 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
   (res) => res.data,
-  (err) => {
-    if (err.response?.status === 401) {
-      localStorage.removeItem('access_token')
-      window.location.href = '/login'
+  async (err) => {
+    const original = err.config
+    if (err.response?.status !== 401 || original._retry) {
+      return Promise.reject(err)
     }
-    return Promise.reject(err)
-  }
+
+    // Queue additional requests while refresh is in flight
+    if (isRefreshing) {
+      return new Promise((resolve, reject) => {
+        failedQueue.push({ resolve, reject })
+      }).then((token) => {
+        original.headers.Authorization = `Bearer ${token}`
+        return api(original)
+      })
+    }
+
+    original._retry = true
+    isRefreshing = true
+
+    const refreshToken = localStorage.getItem('refresh_token')
+    if (!refreshToken) {
+      isRefreshing = false
+      redirectToLogin()
+      return Promise.reject(err)
+    }
+
+    try {
+      const { data } = await axios.post(
+        `${BASE}/api/v1/auth/refresh`,
+        null,
+        { headers: { 'X-Refresh-Token': refreshToken } },
+      )
+      const { accessToken, refreshToken: newRefresh } = data.data
+      localStorage.setItem('access_token', accessToken)
+      localStorage.setItem('refresh_token', newRefresh)
+      api.defaults.headers.common.Authorization = `Bearer ${accessToken}`
+      processQueue(null, accessToken)
+      original.headers.Authorization = `Bearer ${accessToken}`
+      return api(original)
+    } catch (refreshErr) {
+      processQueue(refreshErr, null)
+      redirectToLogin()
+      return Promise.reject(refreshErr)
+    } finally {
+      isRefreshing = false
+    }
+  },
 )
 
+// ── Auth ──────────────────────────────────────────────────────────────
+export const authApi = {
+  login:          (data) => api.post('/auth/login', data),
+  register:       (data) => api.post('/auth/register', data),
+  changePassword: (data) => api.put('/auth/password', data),
+  forgotPassword: (data) => api.post('/auth/forgot-password', data),
+}
+
+// ── Shops ─────────────────────────────────────────────────────────────
+export const shopsApi = {
+  list:          ()         => api.get('/shops'),
+  getConnectUrl: (platform) => api.get(`/shops/connect/${platform}`),
+  disconnect:    (shopId)   => api.delete(`/shops/${shopId}`),
+}
+
+// ── Orders ────────────────────────────────────────────────────────────
 export const ordersApi = {
   list: (params) => api.get('/orders', { params }),
-  get: (id) => api.get(`/orders/${id}`),
-  create: (data) => api.post('/orders', data),
-  update: (id, data) => api.patch(`/orders/${id}`, data),
+  get:  (id)     => api.get(`/orders/${id}`),
 }
 
-export const inventoryApi = {
-  list: (params) => api.get('/inventory', { params }),
-  update: (sku, data) => api.patch(`/inventory/${sku}`, data),
-  sync: () => api.post('/inventory/sync'),
+// ── Products & Inventory ──────────────────────────────────────────────
+export const productsApi = {
+  list:            (params)           => api.get('/products', { params }),
+  get:             (id)               => api.get(`/products/${id}`),
+  create:          (data)             => api.post('/products', data),
+  update:          (id, data)         => api.put(`/products/${id}`, data),
+  delete:          (id)               => api.delete(`/products/${id}`),
+  setInventory:    (id, data)         => api.put(`/products/${id}/inventory`, data),
+  adjustInventory: (id, data)         => api.post(`/products/${id}/inventory/adjust`, data),
+  getMappings:     (id)               => api.get(`/products/${id}/mappings`),
+  createMapping:   (id, data)         => api.post(`/products/${id}/mappings`, data),
+  deleteMapping:   (id, mappingId)    => api.delete(`/products/${id}/mappings/${mappingId}`),
 }
 
-export const connectionsApi = {
-  list: () => api.get('/connections'),
-  sync: (id) => api.post(`/connections/${id}/sync`),
-  disconnect: (id) => api.delete(`/connections/${id}`),
+// ── Shipments ─────────────────────────────────────────────────────────
+export const shipmentsApi = {
+  list:       (params)  => api.get('/shipments', { params }),
+  get:        (id)      => api.get(`/shipments/${id}`),
+  getByOrder: (orderId) => api.get(`/shipments/by-order/${orderId}`),
+  create:     (data)    => api.post('/shipments', data),
+  sync:       (id)      => api.post(`/shipments/${id}/sync`),
+  getLabel:   (id)      => api.get(`/shipments/${id}/label`),
+  cancel:     (id)      => api.post(`/shipments/${id}/cancel`),
+}
+
+// ── Notifications ─────────────────────────────────────────────────────
+export const notificationsApi = {
+  getSettings:    ()              => api.get('/notifications/settings'),
+  getChannel:     (channel)       => api.get(`/notifications/settings/${channel}`),
+  updateChannel:  (channel, data) => api.put(`/notifications/settings/${channel}`, data),
+  deleteChannel:  (channel)       => api.delete(`/notifications/settings/${channel}`),
+  test:           (channel)       => api.post(`/notifications/settings/${channel}/test`),
+}
+
+// ── Reports ───────────────────────────────────────────────────────────
+export const reportsApi = {
+  dashboard:   ()       => api.get('/reports/dashboard'),
+  revenue:     (params) => api.get('/reports/revenue', { params }),
+  orders:      (params) => api.get('/reports/orders', { params }),
+  topProducts: (params) => api.get('/reports/top-products', { params }),
+  inventory:   (params) => api.get('/reports/inventory', { params }),
 }
 
 export default api

@@ -61,7 +61,7 @@ function MenuItem({ icon: Icon, label, danger, onClick }) {
   )
 }
 
-function AvatarDropdown({ user }) {
+function AvatarDropdown({ user, onLogout }) {
   const [open, setOpen] = useState(false)
 
   const panel = (
@@ -108,7 +108,7 @@ function AvatarDropdown({ user }) {
       <div style={{ height: 1, background: 'var(--color-outline-variant)' }} />
 
       <div style={{ padding: '4px 0' }}>
-        <MenuItem icon={LogOut} label="Đăng xuất" danger onClick={() => setOpen(false)} />
+        <MenuItem icon={LogOut} label="Đăng xuất" danger onClick={() => { setOpen(false); onLogout?.() }} />
       </div>
     </div>
   )
@@ -159,7 +159,7 @@ export default function Topbar({ onMenuClick, isMobile, isTablet }) {
   const [search, setSearch] = useState('')
   const location = useLocation()
   const pageTitle = pageTitles[location.pathname] || 'Syncly Ops'
-  const { isDark, toggleDark, user } = useApp()
+  const { isDark, toggleDark, user, logout } = useApp()
 
   return (
     <header
@@ -245,7 +245,7 @@ export default function Topbar({ onMenuClick, isMobile, isTablet }) {
           {isDark ? <Sun size={17} /> : <Moon size={17} />}
         </IconBtn>
 
-        <AvatarDropdown user={user} />
+        <AvatarDropdown user={user} onLogout={logout} />
       </div>
     </header>
   )

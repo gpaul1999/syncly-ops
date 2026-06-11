@@ -4,6 +4,10 @@ import viVN from 'antd/locale/vi_VN'
 import { synclyTheme } from './theme'
 import { AppProvider, useApp } from './store'
 import AppShell from './components/layout/AppShell'
+import Login from './pages/Login'
+import Register from './pages/Register'
+import ForgotPassword from './pages/ForgotPassword'
+import ChangePassword from './pages/ChangePassword'
 import Dashboard from './pages/Dashboard'
 import Orders from './pages/Orders'
 import Inventory from './pages/Inventory'
@@ -18,6 +22,12 @@ function Placeholder({ name }) {
       {name} — đang phát triển
     </div>
   )
+}
+
+function ProtectedRoute({ children }) {
+  const { isAuthenticated } = useApp()
+  if (!isAuthenticated) return <Navigate to="/login" replace />
+  return children
 }
 
 function ThemedApp() {
@@ -50,19 +60,30 @@ function ThemedApp() {
     >
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<AppShell />}>
+          <Route path="/login"            element={<Login />} />
+          <Route path="/register"         element={<Register />} />
+          <Route path="/forgot-password"  element={<ForgotPassword />} />
+          <Route path="/change-password"  element={<ProtectedRoute><ChangePassword /></ProtectedRoute>} />
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <AppShell />
+              </ProtectedRoute>
+            }
+          >
             <Route index element={<Navigate to="/dashboard" replace />} />
-            <Route path="dashboard" element={<Dashboard />} />
-            <Route path="orders" element={<Orders />} />
-            <Route path="inventory" element={<Inventory />} />
-            <Route path="products" element={<Products />} />
-            <Route path="shipping" element={<Shipping />} />
-            <Route path="reports" element={<Reports />} />
-            <Route path="connections" element={<Connections />} />
+            <Route path="dashboard"     element={<Dashboard />} />
+            <Route path="orders"        element={<Orders />} />
+            <Route path="inventory"     element={<Inventory />} />
+            <Route path="products"      element={<Products />} />
+            <Route path="shipping"      element={<Shipping />} />
+            <Route path="reports"       element={<Reports />} />
+            <Route path="connections"   element={<Connections />} />
             <Route path="notifications" element={<Placeholder name="Thông báo" />} />
-            <Route path="settings" element={<Placeholder name="Cài đặt" />} />
-            <Route path="support" element={<Placeholder name="Hỗ trợ" />} />
-            <Route path="account" element={<Placeholder name="Tài khoản" />} />
+            <Route path="settings"      element={<Placeholder name="Cài đặt" />} />
+            <Route path="support"       element={<Placeholder name="Hỗ trợ" />} />
+            <Route path="account"       element={<Placeholder name="Tài khoản" />} />
           </Route>
         </Routes>
       </BrowserRouter>

@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { RefreshCw, MoreVertical, CheckCircle, Plus, HelpCircle, ArrowRight, Clock, Unplug } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { RefreshCw, MoreVertical, CheckCircle, Plus, HelpCircle, ArrowRight, Clock } from 'lucide-react'
 import toast from '../../hooks/useToast'
-import { connectedShops } from '../../data/mockData'
+import { useShops, useConnectShop, useDisconnectShop } from '../../services/hooks'
+import { normalizeShop } from '../../services/adapters'
 
 const addableShops = [
   { key: 'shopee', name: 'Shopee', desc: 'Kết nối thêm gian hàng Shopee mới', color: '#EE4D2D', available: true },
@@ -10,18 +12,8 @@ const addableShops = [
   { key: 'tiki', name: 'Tiki', desc: 'Tính năng đang phát triển', color: '#1BA8FF', available: false },
 ]
 
-function ShopCard({ shop }) {
-  const [syncing, setSyncing] = useState(false)
-
-  const handleSync = () => {
-    setSyncing(true)
-    setTimeout(() => {
-      setSyncing(false)
-      toast.success('Đồng bộ thành công', `${shop.name} đã được cập nhật.`)
-    }, 2000)
-  }
-
-  const isShopee = shop.platform === 'shopee'
+function ShopCard({ shop, onDisconnect }) {
+  const isShopee   = shop.platform === 'shopee'
   const platformBg = isShopee ? '#EE4D2D' : '#000000'
 
   return (
@@ -77,59 +69,28 @@ function ShopCard({ shop }) {
         </button>
       </div>
 
-      {/* Stats */}
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-        {[
-          { label: 'Sản phẩm', value: shop.products },
-          { label: 'Đơn hàng (Tháng)', value: shop.ordersMonth.toLocaleString('vi-VN') },
-        ].map((stat) => (
-          <div
-            key={stat.label}
-            style={{
-              background: 'var(--color-surface-container-low)',
-              border: '1px solid rgba(195,197,215,0.3)',
-              borderRadius: 8,
-              padding: '10px 12px',
-            }}
-          >
-            <div style={{ fontSize: 11, fontWeight: 500, color: 'var(--color-outline)', marginBottom: 4 }}>{stat.label}</div>
-            <div className="font-mono" style={{ fontSize: 15, fontWeight: 700, color: 'var(--color-on-surface)' }}>{stat.value}</div>
-          </div>
-        ))}
+      {/* Status info */}
+      <div style={{ marginBottom: 20 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 12px', background: 'var(--color-surface-container-low)', borderRadius: 8 }}>
+          <span style={{ fontSize: 12, color: 'var(--color-outline)' }}>Platform ID</span>
+          <span className="font-mono" style={{ fontSize: 12, color: 'var(--color-on-surface)', fontWeight: 600 }}>{shop.platformShopId || '—'}</span>
+        </div>
       </div>
 
       {/* Footer */}
-      <div
-        style={{
-          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-          paddingTop: 16, borderTop: '1px solid var(--color-outline-variant)',
-        }}
-      >
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 16, borderTop: '1px solid var(--color-outline-variant)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: 'var(--color-outline)' }}>
           <Clock size={14} />
-          <span>Đồng bộ: {shop.lastSync}</span>
+          <span>Token hết hạn: {shop.tokenExpiresAt ? new Date(shop.tokenExpiresAt).toLocaleDateString('vi-VN') : '—'}</span>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button
+            onClick={() => onDisconnect(shop.id)}
             style={{ padding: '4px 12px', border: 'none', background: 'none', cursor: 'pointer', fontSize: 11, fontWeight: 700, color: '#dc2626', borderRadius: 4 }}
             onMouseEnter={(e) => (e.currentTarget.style.background = 'rgba(220,38,38,0.06)')}
             onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
           >
             HỦY KẾT NỐI
-          </button>
-          <button
-            onClick={handleSync}
-            disabled={syncing}
-            style={{
-              padding: '4px 14px', border: 'none', background: 'var(--color-primary)', color: '#fff',
-              borderRadius: 6, cursor: syncing ? 'not-allowed' : 'pointer',
-              fontSize: 11, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 5,
-              opacity: syncing ? 0.7 : 1,
-            }}
-          >
-            <RefreshCw size={12} style={{ animation: syncing ? 'spin 1s linear infinite' : 'none' }} />
-            {syncing ? 'ĐỒNG BỘ...' : 'ĐỒNG BỘ NGAY'}
-            <style>{`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`}</style>
           </button>
         </div>
       </div>
@@ -137,7 +98,7 @@ function ShopCard({ shop }) {
   )
 }
 
-function AddShopCard({ shop }) {
+function AddShopCard({ shop, onConnect }) {
   if (!shop.available) {
     return (
       <div
@@ -182,7 +143,7 @@ function AddShopCard({ shop }) {
       onMouseEnter={(e) => { e.currentTarget.style.borderColor = 'var(--color-primary)'; e.currentTarget.style.boxShadow = '0 4px 16px rgba(0,55,171,0.12)' }}
       onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--color-outline-variant)'; e.currentTarget.style.boxShadow = 'none' }}
       role="button"
-      onClick={() => message.info(`Chức năng kết nối ${shop.name} đang được phát triển`)}
+      onClick={() => onConnect && onConnect(shop.key)}
     >
       <div
         style={{
@@ -219,6 +180,40 @@ function AddShopCard({ shop }) {
 }
 
 export default function Connections() {
+  const [searchParams, setSearchParams] = useSearchParams()
+  const { data: rawShops = [], isLoading } = useShops()
+  const { mutate: connectShop,    isPending: connecting } = useConnectShop()
+  const { mutate: disconnectShop, isPending: disconnecting } = useDisconnectShop()
+
+  useEffect(() => {
+    if (searchParams.get('connected') === 'true') {
+      toast.success('Kết nối thành công', 'Shop đã được thêm vào hệ thống.')
+      setSearchParams({}, { replace: true })
+    } else if (searchParams.get('connected') === 'false') {
+      toast.error('Kết nối thất bại', 'Không thể hoàn tất xác thực với sàn.')
+      setSearchParams({}, { replace: true })
+    }
+  }, [])
+
+  const connectedShops = rawShops.map(normalizeShop)
+
+  const handleConnect = (platform) => {
+    connectShop(platform, {
+      onError: (err) => {
+        const code = err.response?.data?.error?.code
+        if (code === 'SHOP_ALREADY_CONNECTED') toast.error('Đã kết nối', 'Shop này đã được kết nối rồi.')
+        else toast.error('Lỗi', `Không thể kết nối ${platform}.`)
+      },
+    })
+  }
+
+  const handleDisconnect = (shopId) => {
+    disconnectShop(shopId, {
+      onSuccess: () => toast.success('Đã ngắt kết nối', 'Shop đã được xóa khỏi hệ thống.'),
+      onError:   () => toast.error('Lỗi', 'Không thể ngắt kết nối shop.'),
+    })
+  }
+
   return (
     <div style={{ maxWidth: 1000, margin: '0 auto' }}>
       {/* Page header */}
@@ -236,19 +231,6 @@ export default function Connections() {
             Quản lý và đồng bộ hóa dữ liệu từ các sàn thương mại điện tử của bạn.
           </p>
         </div>
-        <button
-          style={{
-            display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px',
-            background: '#fff', border: '1px solid var(--color-outline-variant)',
-            borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 500,
-            color: 'var(--color-on-surface)', boxShadow: '0 1px 2px rgba(0,0,0,0.06)',
-            transition: 'background 150ms',
-          }}
-          onMouseEnter={(e) => (e.currentTarget.style.background = 'var(--color-surface-container-low)')}
-          onMouseLeave={(e) => (e.currentTarget.style.background = '#fff')}
-        >
-          <RefreshCw size={15} /> Đồng bộ tất cả
-        </button>
       </div>
 
       {/* Connected shops */}
@@ -258,21 +240,21 @@ export default function Connections() {
           <h3 className="font-heading" style={{ fontSize: 17, fontWeight: 600, margin: 0, color: 'var(--color-on-surface)' }}>
             Cửa hàng đã kết nối
           </h3>
-          <span
-            style={{
-              background: 'var(--color-surface-container-highest)',
-              borderRadius: 4, padding: '1px 8px',
-              fontSize: 11, fontWeight: 700, color: 'var(--color-on-surface-variant)',
-            }}
-          >
+          <span style={{ background: 'var(--color-surface-container-highest)', borderRadius: 4, padding: '1px 8px', fontSize: 11, fontWeight: 700, color: 'var(--color-on-surface-variant)' }}>
             {connectedShops.length} CỬA HÀNG
           </span>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20 }}>
-          {connectedShops.map((shop) => (
-            <ShopCard key={shop.id} shop={shop} />
-          ))}
-        </div>
+        {isLoading ? (
+          <div style={{ color: 'var(--color-outline)', fontSize: 13, padding: 20 }}>Đang tải...</div>
+        ) : connectedShops.length === 0 ? (
+          <div style={{ color: 'var(--color-outline)', fontSize: 13, padding: '24px 0' }}>Chưa có shop nào được kết nối.</div>
+        ) : (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 20 }}>
+            {connectedShops.map((shop) => (
+              <ShopCard key={shop.id} shop={shop} onDisconnect={handleDisconnect} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Add new shop */}
@@ -287,7 +269,7 @@ export default function Connections() {
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 }}>
           {addableShops.map((shop) => (
-            <AddShopCard key={shop.key} shop={shop} />
+            <AddShopCard key={shop.key} shop={shop} onConnect={handleConnect} />
           ))}
         </div>
       </section>

@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 
 const AppContext = createContext(null)
 
@@ -8,10 +8,19 @@ function getBp(w) {
   return 'desktop'
 }
 
+function readUser() {
+  try {
+    const raw = localStorage.getItem('syncly_user')
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
 export function AppProvider({ children }) {
-  const [user] = useState({ name: 'Admin', email: 'admin@syncly.vn', initials: 'AD' })
+  const [user, setUser] = useState(readUser)
   const [isDark, setIsDark] = useState(
-    () => localStorage.getItem('syncly-theme') === 'dark'
+    () => localStorage.getItem('syncly-theme') === 'dark',
   )
   const [bp, setBp] = useState(() => getBp(window.innerWidth))
 
@@ -28,11 +37,38 @@ export function AppProvider({ children }) {
 
   const toggleDark = () => setIsDark((d) => !d)
 
+  const login = useCallback((accessToken, refreshToken, email, fullName) => {
+    localStorage.setItem('access_token', accessToken)
+    localStorage.setItem('refresh_token', refreshToken)
+    const displayName = fullName || email.split('@')[0]
+    const u = {
+      email,
+      name: displayName,
+      initials: displayName[0].toUpperCase(),
+    }
+    localStorage.setItem('syncly_user', JSON.stringify(u))
+    setUser(u)
+  }, [])
+
+  const logout = useCallback(() => {
+    localStorage.removeItem('access_token')
+    localStorage.removeItem('refresh_token')
+    localStorage.removeItem('syncly_user')
+    setUser(null)
+  }, [])
+
+  const isAuthenticated = !!localStorage.getItem('access_token') && !!user
+
   return (
     <AppContext.Provider value={{
-      user, isDark, toggleDark,
+      user:            user || { name: 'User', email: '', initials: 'U' },
+      isAuthenticated,
+      login,
+      logout,
+      isDark,
+      toggleDark,
       isMobile: bp === 'mobile',
-      isTablet: bp === 'tablet',
+      isTablet:  bp === 'tablet',
     }}>
       {children}
     </AppContext.Provider>

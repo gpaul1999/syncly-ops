@@ -1,29 +1,31 @@
-import { useState, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { Table, Drawer, Button, Input, Select } from 'antd'
 import {
   Search, Filter, Download, Plus, Eye, Truck, MoreHorizontal,
   X, Copy, TrendingUp, Clock, CheckCircle, Timer, ExternalLink,
   SlidersHorizontal,
 } from 'lucide-react'
-import { orders, orderDetail } from '../../data/mockData'
 import StatusBadge from '../../components/ui/StatusBadge'
 import PlatformBadge from '../../components/ui/PlatformBadge'
 import TableSkeleton from '../../components/ui/TableSkeleton'
 import { useApp } from '../../store'
+import { useOrders, useShops } from '../../services/hooks'
+import { normalizeOrder, buildShopsMap } from '../../services/adapters'
 
-const tabs = [
-  { key: 'all', label: 'Tất cả', count: 342 },
-  { key: 'pending', label: 'Cần xử lý', count: 23 },
-  { key: 'shipping', label: 'Đang giao', count: 87 },
-  { key: 'delivered', label: 'Đã giao', count: 201 },
-  { key: 'cancelled', label: 'Đã hủy', count: 31 },
+const TAB_KEYS = [
+  { key: 'all',       label: 'Tất cả'    },
+  { key: 'pending',   label: 'Cần xử lý' },
+  { key: 'shipping',  label: 'Đang giao' },
+  { key: 'delivered', label: 'Đã giao'   },
+  { key: 'cancelled', label: 'Đã hủy'    },
 ]
 
+// Stats cards are populated from dashboard API via the Dashboard page
 const statsCards = [
-  { label: 'Tổng giá trị hôm nay', value: '42.850.000đ', delta: '+12.4% so hôm qua', icon: TrendingUp, color: 'var(--color-primary)', deltaColor: '#16a34a' },
-  { label: 'Đơn hàng mới', value: '23', delta: '5 đơn chưa xác nhận', icon: Clock, color: 'var(--color-secondary)', deltaColor: '#d97706' },
-  { label: 'Tỷ lệ hoàn thành', value: '94.2%', delta: null, icon: CheckCircle, color: 'var(--color-on-surface)', progress: 94.2 },
-  { label: 'Thời gian xử lý TB', value: '18 phút', delta: '-4 phút (Tuần này)', icon: Timer, color: 'var(--color-on-surface)', deltaColor: '#16a34a' },
+  { label: 'Tổng giá trị hôm nay', value: '—', delta: null, icon: TrendingUp, color: 'var(--color-primary)', deltaColor: '#16a34a' },
+  { label: 'Đơn hàng mới',         value: '—', delta: null, icon: Clock,      color: 'var(--color-secondary)', deltaColor: '#d97706' },
+  { label: 'Tỷ lệ hoàn thành',     value: '—', delta: null, icon: CheckCircle, color: 'var(--color-on-surface)', progress: null },
+  { label: 'Thời gian xử lý TB',   value: '—', delta: null, icon: Timer,      color: 'var(--color-on-surface)', deltaColor: '#16a34a' },
 ]
 
 const timelineSteps = [
@@ -533,7 +535,6 @@ function OrderDrawer({ open, order, onClose, isMobile }) {
 
 export default function Orders() {
   const { isMobile } = useApp()
-  const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState('all')
   const [selectedRows, setSelectedRows] = useState([])
   const [selectedOrder, setSelectedOrder] = useState(null)
@@ -541,6 +542,27 @@ export default function Orders() {
   const [showFilters, setShowFilters] = useState(false)
   const [filters, setFilters] = useState(DEFAULT_FILTERS)
   const [pendingFilters, setPendingFilters] = useState(DEFAULT_FILTERS)
+
+  // Build API params from active tab + filter bar
+  const apiStatus = activeTab !== 'all'
+    ? activeTab.toUpperCase()
+    : filters.status !== 'all' ? filters.status.toUpperCase() : undefined
+  const apiParams = {
+    ...(apiStatus && { status: apiStatus }),
+    ...(filters.dateFrom && { from: `${filters.dateFrom}T00:00:00Z` }),
+    ...(filters.dateTo   && { to:   `${filters.dateTo}T23:59:59Z`   }),
+    limit: 100,
+  }
+
+  const { data: ordersRes, isLoading: loading } = useOrders(apiParams)
+  const { data: rawShops = [] } = useShops()
+
+  const shopsMap = useMemo(() => buildShopsMap(rawShops), [rawShops])
+
+  const allOrders = useMemo(
+    () => (ordersRes?.data ?? []).map((o) => normalizeOrder(o, shopsMap)),
+    [ordersRes, shopsMap],
+  )
 
   const activeFilterCount = [
     filters.platform !== 'all',
@@ -558,39 +580,30 @@ export default function Orders() {
   const applyFilters = () => { setFilters({ ...pendingFilters }); setShowFilters(false) }
   const clearFilters = () => { setFilters(DEFAULT_FILTERS); setPendingFilters(DEFAULT_FILTERS); setShowFilters(false) }
 
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 700)
-    return () => clearTimeout(t)
-  }, [])
-
   const openOrder = (row) => {
     const timeline = statusToTimeline[row.status] ?? ['placed']
     setSelectedOrder({
-      ...orderDetail,
-      id: row.id,
-      platform: row.platform,
-      status: row.status,
-      placedAt: row.date,
+      id:        row.id,
+      platform:  row.platform,
+      shop:      row.shopName,
+      status:    row.status,
+      placedAt:  row.date,
+      note:      row.note || '',
       timeline,
-      customer: {
-        ...orderDetail.customer,
-        name: row.customer.name,
-        phone: row.customer.phone,
-      },
-      carrier:        timeline.includes('shipping') ? orderDetail.carrier        : null,
-      trackingCode:   timeline.includes('shipping') ? orderDetail.trackingCode   : null,
-      trackingStatus: timeline.includes('shipping') ? orderDetail.trackingStatus : null,
+      customer:  row.customer,
+      items:     row.items ?? [],
+      shipping:  0,
+      discount:  0,
+      carrier:        null,
+      trackingCode:   null,
+      trackingStatus: null,
     })
   }
 
-  const filtered = orders.filter((o) => {
-    // Status: tab takes priority; filter bar status applies only when tab = 'all'
-    const effectiveStatus = activeTab !== 'all' ? activeTab : filters.status
-    if (effectiveStatus !== 'all' && o.status !== effectiveStatus) return false
-    if (search && !o.customer.name.toLowerCase().includes(search.toLowerCase()) && !o.id.includes(search)) return false
+  // Client-side search + platform filter (status/date filtered server-side)
+  const filtered = allOrders.filter((o) => {
+    if (search && !o.customer?.name?.toLowerCase().includes(search.toLowerCase()) && !String(o.id || '').includes(search)) return false
     if (filters.platform !== 'all' && o.platform !== filters.platform) return false
-    if (filters.dateFrom && o.date.split('T')[0] < filters.dateFrom) return false
-    if (filters.dateTo   && o.date.split('T')[0] > filters.dateTo)   return false
     return true
   })
 
@@ -870,13 +883,13 @@ export default function Orders() {
           display: 'flex', gap: 24, padding: '0 16px',
           borderBottom: '1px solid var(--color-outline-variant)', overflowX: 'auto',
         }}>
-          {tabs.map((tab) => (
+          {TAB_KEYS.map((tab) => (
             <button
               key={tab.key}
               className={`tab-btn${activeTab === tab.key ? ' active' : ''}`}
               onClick={() => setActiveTab(tab.key)}
             >
-              {tab.label} {tab.count}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -909,12 +922,12 @@ export default function Orders() {
             <Table
               dataSource={filtered}
               columns={columns}
-              rowKey="id"
+              rowKey="_id"
               rowSelection={{ selectedRowKeys: selectedRows, onChange: setSelectedRows }}
               onRow={(record) => ({ onClick: () => openOrder(record), style: { cursor: 'pointer' } })}
               size="small"
               pagination={{
-                total: 342, pageSize: 20, showSizeChanger: true,
+                pageSize: 20, showSizeChanger: true,
                 pageSizeOptions: ['20', '50', '100'],
                 showTotal: (total, range) => (
                   <span style={{ fontSize: 12, color: 'var(--color-outline)' }}>
@@ -924,6 +937,7 @@ export default function Orders() {
                 style: { padding: '8px 16px', borderTop: '1px solid var(--color-outline-variant)', margin: 0 },
               }}
               style={{ fontSize: 13, display: loading ? 'none' : undefined }}
+              locale={{ emptyText: 'Không có đơn hàng' }}
             />
           </>
         )}

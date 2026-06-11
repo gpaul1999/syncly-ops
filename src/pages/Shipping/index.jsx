@@ -1,72 +1,17 @@
-import { useState, useEffect } from 'react'
+import { useState, useMemo } from 'react'
 import { Table, Input, Button } from 'antd'
 import { useApp } from '../../store'
 import {
-  Search,
-  Plus,
-  Printer,
-  ExternalLink,
-  Truck,
-  PackageCheck,
-  Clock,
-  PackageX,
-  TrendingUp,
+  Search, Plus, Printer, ExternalLink,
+  Truck, PackageCheck, PackageX, TrendingUp,
 } from 'lucide-react'
-import { shipments, shipmentStatusConfig, carriers } from '../../data/mockData'
+import { shipmentStatusConfig, carriers } from '../../data/mockData'
 import PlatformBadge from '../../components/ui/PlatformBadge'
 import CreateShipmentModal from '../../components/CreateShipmentModal'
 import TableSkeleton from '../../components/ui/TableSkeleton'
+import { useShipments } from '../../services/hooks'
+import { normalizeShipment } from '../../services/adapters'
 
-const tabs = [
-  { key: 'all', label: 'Tất cả', count: shipments.length },
-  { key: 'in_transit', label: 'Đang giao', count: shipments.filter((s) => s.status === 'in_transit').length },
-  { key: 'waiting_pickup', label: 'Chờ lấy hàng', count: shipments.filter((s) => s.status === 'waiting_pickup').length },
-  { key: 'delivered', label: 'Đã giao', count: shipments.filter((s) => s.status === 'delivered').length },
-  { key: 'failed', label: 'Giao thất bại', count: shipments.filter((s) => s.status === 'failed').length },
-]
-
-const statsCards = [
-  {
-    label: 'Tổng vận đơn',
-    value: shipments.length,
-    suffix: 'vận đơn',
-    icon: Truck,
-    color: 'var(--color-primary)',
-    bg: 'rgba(0,55,171,0.08)',
-    delta: '+5 hôm nay',
-    deltaColor: '#16a34a',
-  },
-  {
-    label: 'Đang giao',
-    value: shipments.filter((s) => s.status === 'in_transit').length,
-    suffix: 'vận đơn',
-    icon: TrendingUp,
-    color: '#5B21B6',
-    bg: '#EDE9FE',
-    delta: 'Dự kiến giao hôm nay: 2',
-    deltaColor: '#5B21B6',
-  },
-  {
-    label: 'Đã giao thành công',
-    value: shipments.filter((s) => s.status === 'delivered').length,
-    suffix: 'vận đơn',
-    icon: PackageCheck,
-    color: '#166534',
-    bg: '#DCFCE7',
-    delta: 'Tỉ lệ thành công: 80%',
-    deltaColor: '#166534',
-  },
-  {
-    label: 'Giao thất bại',
-    value: shipments.filter((s) => s.status === 'failed').length,
-    suffix: 'vận đơn',
-    icon: PackageX,
-    color: '#991B1B',
-    bg: '#FEE2E2',
-    delta: 'Cần xử lý lại',
-    deltaColor: '#991B1B',
-  },
-]
 
 function CarrierBadge({ code }) {
   const info = carriers[code]
@@ -225,27 +170,43 @@ const columns = [
 ]
 
 export default function Shipping() {
-  const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState('all')
-  const [search, setSearch] = useState('')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [data, setData] = useState(shipments)
+  const [activeTab, setActiveTab]   = useState('all')
+  const [search, setSearch]         = useState('')
+  const [modalOpen, setModalOpen]   = useState(false)
   const { isMobile } = useApp()
 
-  useEffect(() => {
-    const t = setTimeout(() => setLoading(false), 700)
-    return () => clearTimeout(t)
-  }, [])
+  const { data: rawShipments = [], isLoading: loading } = useShipments()
 
-  const filtered = data.filter((s) => {
-    const matchTab = activeTab === 'all' || s.status === activeTab
-    const matchSearch =
-      !search ||
-      s.trackingCode.toLowerCase().includes(search.toLowerCase()) ||
-      s.orderId.toLowerCase().includes(search.toLowerCase()) ||
-      s.customer.name.toLowerCase().includes(search.toLowerCase())
-    return matchTab && matchSearch
-  })
+  const allShipments = useMemo(
+    () => rawShipments.map(normalizeShipment),
+    [rawShipments],
+  )
+
+  const tabs = useMemo(() => [
+    { key: 'all',            label: 'Tất cả',         count: allShipments.length },
+    { key: 'in_transit',     label: 'Đang giao',       count: allShipments.filter((s) => s.status === 'in_transit').length },
+    { key: 'waiting_pickup', label: 'Chờ lấy hàng',   count: allShipments.filter((s) => s.status === 'waiting_pickup').length },
+    { key: 'delivered',      label: 'Đã giao',         count: allShipments.filter((s) => s.status === 'delivered').length },
+    { key: 'failed',         label: 'Giao thất bại',   count: allShipments.filter((s) => s.status === 'failed').length },
+  ], [allShipments])
+
+  const statsCards = useMemo(() => [
+    { label: 'Tổng vận đơn',       value: allShipments.length,                                               suffix: 'vận đơn', icon: Truck,        color: 'var(--color-primary)', bg: 'rgba(0,55,171,0.08)', delta: '', deltaColor: '#16a34a' },
+    { label: 'Đang giao',           value: allShipments.filter((s) => s.status === 'in_transit').length,     suffix: 'vận đơn', icon: TrendingUp,   color: '#5B21B6',              bg: '#EDE9FE',             delta: '', deltaColor: '#5B21B6'  },
+    { label: 'Đã giao thành công',  value: allShipments.filter((s) => s.status === 'delivered').length,     suffix: 'vận đơn', icon: PackageCheck, color: '#166534',              bg: '#DCFCE7',             delta: '', deltaColor: '#166534'  },
+    { label: 'Giao thất bại',       value: allShipments.filter((s) => s.status === 'failed').length,        suffix: 'vận đơn', icon: PackageX,     color: '#991B1B',              bg: '#FEE2E2',             delta: 'Cần xử lý lại',    deltaColor: '#991B1B'  },
+  ], [allShipments])
+
+  const filtered = useMemo(
+    () => allShipments.filter((s) => {
+      const matchTab    = activeTab === 'all' || s.status === activeTab
+      const matchSearch = !search ||
+        s.trackingCode.toLowerCase().includes(search.toLowerCase()) ||
+        String(s.orderId || '').toLowerCase().includes(search.toLowerCase())
+      return matchTab && matchSearch
+    }),
+    [allShipments, activeTab, search],
+  )
 
   return (
     <div style={{ padding: 24 }}>

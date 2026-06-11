@@ -3493,3 +3493,1031 @@
         });
     </script>
 </body></html>
+
+
+<!-- Đăng nhập -->
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đăng nhập | Syncly Ops</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@100..900&family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#003ab3",
+                        "primary": "#0037ab",
+                        "on-surface-variant": "#434655",
+                        "on-surface": "#191b24",
+                        "surface": "#faf8ff",
+                        "secondary-fixed-dim": "#ffb59a",
+                        "surface-tint": "#1850df",
+                        "error": "#ba1a1a",
+                        "bg-dark-elevated": "#1C2128",
+                        "surface-variant": "#e2e1ed",
+                        "surface-container-highest": "#e2e1ed",
+                        "primary-fixed": "#dce1ff",
+                        "bg-dark-secondary": "#161B22",
+                        "bg-dark-primary": "#0D1117",
+                        "secondary": "#a33800",
+                        "danger": "#DC2626",
+                        "secondary-fixed": "#ffdbce",
+                        "on-tertiary-fixed-variant": "#842500",
+                        "tertiary": "#7e2300",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "surface-container": "#ededf9",
+                        "tertiary-fixed": "#ffdbd0",
+                        "secondary-container": "#cd4800",
+                        "inverse-on-surface": "#f0f0fc",
+                        "on-primary-container": "#c7d1ff",
+                        "surface-container-high": "#e7e7f3",
+                        "on-secondary-fixed-variant": "#802a00",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-primary-fixed": "#001550",
+                        "on-secondary-fixed": "#370e00",
+                        "on-tertiary-fixed": "#3a0b00",
+                        "inverse-primary": "#b6c4ff",
+                        "surface-dim": "#d9d9e5",
+                        "on-secondary-container": "#fffbff",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#0f4cdb",
+                        "inverse-surface": "#2e3039",
+                        "warning": "#D97706",
+                        "background": "#faf8ff",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#a73100",
+                        "success": "#16A34A",
+                        "on-tertiary-container": "#ffc6b5",
+                        "outline-variant": "#c3c5d7",
+                        "border-dark": "#30363D",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb59e",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f3f2ff",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#191b24",
+                        "outline": "#747686"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "sidebar-width": "240px",
+                        "topbar-height": "56px",
+                        "container-padding": "24px",
+                        "base-unit": "4px",
+                        "sidebar-collapsed": "56px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["DM Sans"],
+                        "headline-xl": ["DM Sans"],
+                        "label-md": ["Inter"],
+                        "body-base": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-2xl": ["DM Sans"],
+                        "label-sm": ["Inter"],
+                        "headline-3xl": ["DM Sans"],
+                        "caption-xs": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "headline-xl": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["15px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "body-base": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "body-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "code-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "headline-2xl": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-sm": ["13px", {"lineHeight": "18px", "fontWeight": "500"}],
+                        "headline-3xl": ["36px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "caption-xs": ["11px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #f9fafb; /* Light neutral background per prompt */
+            font-family: 'Inter', sans-serif;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .auth-card {
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen">
+<!-- Top Navigation Bar (Suppressed for focused login task, using as simple brand anchor) -->
+<header class="flex justify-center items-center w-full px-container-padding h-topbar-height bg-surface border-b border-outline-variant">
+<div class="font-headline-xl text-headline-xl font-bold text-primary">Syncly Ops</div>
+</header>
+<main class="flex-grow flex items-center justify-center px-gutter py-12 relative overflow-hidden">
+<!-- Background Atmospheric Element -->
+<div class="absolute inset-0 pointer-events-none opacity-20">
+<div class="absolute top-0 right-0 w-96 h-96 bg-primary-fixed-dim rounded-full blur-3xl -mr-48 -mt-48"></div>
+<div class="absolute bottom-0 left-0 w-96 h-96 bg-secondary-fixed rounded-full blur-3xl -ml-48 -mb-48"></div>
+</div>
+<!-- Centered Auth Card -->
+<div class="relative w-full max-w-[440px] bg-white p-8 md:p-10 rounded-xl auth-card border border-outline-variant z-10">
+<!-- Header Section -->
+<div class="text-center mb-8">
+<h1 class="font-headline-2xl text-headline-2xl text-on-surface mb-2">Chào mừng trở lại</h1>
+<p class="font-body-base text-body-base text-on-surface-variant">Đăng nhập vào hệ thống vận hành của bạn</p>
+</div>
+<!-- Form Section -->
+<form class="space-y-5" id="loginForm">
+<!-- Email Input -->
+<div class="space-y-1.5">
+<label class="block font-label-sm text-label-sm text-on-surface-variant" for="email">Email</label>
+<div class="relative">
+<input class="w-full h-11 px-4 rounded-lg border border-outline-variant bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-base text-body-base placeholder:text-outline" id="email" name="email" placeholder="name@company.com" required="" type="email"/>
+</div>
+</div>
+<!-- Password Input -->
+<div class="space-y-1.5">
+<div class="flex justify-between items-center">
+<label class="block font-label-sm text-label-sm text-on-surface-variant" for="password">Mật khẩu</label>
+<a class="font-label-sm text-label-sm text-primary hover:underline transition-all" href="#">Quên mật khẩu?</a>
+</div>
+<div class="relative">
+<input class="w-full h-11 px-4 pr-12 rounded-lg border border-outline-variant bg-surface focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-base text-body-base placeholder:text-outline" id="password" name="password" placeholder="••••••••" required="" type="password"/>
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined" data-icon="visibility" id="passwordIcon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember Me -->
+<div class="flex items-center">
+<input class="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary transition-all" id="remember" name="remember" type="checkbox"/>
+<label class="ml-2 block font-body-sm text-body-sm text-on-surface-variant cursor-pointer" for="remember">Ghi nhớ đăng nhập</label>
+</div>
+<!-- Primary CTA -->
+<button class="w-full h-11 bg-primary-container text-white font-label-md text-label-md rounded-lg hover:bg-primary-container/90 active:scale-[0.98] transition-all duration-100 flex items-center justify-center gap-2 shadow-sm" type="submit">
+                    Đăng nhập
+                    <span class="material-symbols-outlined text-[18px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+</form>
+<!-- Social Auth Divider -->
+<div class="relative my-8">
+<div class="absolute inset-0 flex items-center">
+<span class="w-full border-t border-outline-variant"></span>
+</div>
+<div class="relative flex justify-center text-caption-xs uppercase">
+<span class="bg-white px-4 text-outline font-medium tracking-wider">Hoặc đăng nhập bằng</span>
+</div>
+</div>
+<!-- Social Auth Button -->
+<button class="w-full h-11 bg-white border border-outline-variant text-on-surface font-label-md text-label-md rounded-lg hover:bg-surface-container transition-all duration-200 flex items-center justify-center gap-3">
+<svg height="18" viewbox="0 0 18 18" width="18">
+<path d="M17.64 9.20455C17.64 8.56636 17.5827 7.95273 17.4764 7.36364H9V10.845H13.8436C13.635 11.97 13.0009 12.9232 12.0477 13.5614V15.8195H14.9564C16.6582 14.2527 17.64 11.9455 17.64 9.20455Z" fill="#4285F4"></path>
+<path d="M9 18C11.43 18 13.4673 17.1941 14.9564 15.8195L12.0477 13.5614C11.2418 14.1014 10.2109 14.4205 9 14.4205C6.65591 14.4205 4.67182 12.8373 3.96409 10.71H0.957275V13.0418C2.43818 15.9832 5.48182 18 9 18Z" fill="#34A853"></path>
+<path d="M3.96409 10.71C3.78409 10.17 3.68182 9.59318 3.68182 9C3.68182 8.40682 3.78409 7.83 3.96409 7.29V4.95818H0.957275C0.347727 6.17318 0 7.54773 0 9C0 10.4523 0.347727 11.8268 0.957275 13.0418L3.96409 10.71Z" fill="#FBBC05"></path>
+<path d="M9 3.57955C10.3214 3.57955 11.5077 4.03364 12.4405 4.92545L15.0218 2.34409C13.4632 0.891818 11.4259 0 9 0C5.48182 0 2.43818 2.01682 0.957275 4.95818L3.96409 7.29C4.67182 5.16273 6.65591 3.57955 9 3.57955Z" fill="#EA4335"></path>
+</svg>
+                Google
+            </button>
+<!-- Footer Section -->
+<div class="mt-10 text-center">
+<p class="font-body-base text-body-base text-on-surface-variant">
+                    Chưa có tài khoản? 
+                    <a class="text-primary font-semibold hover:underline decoration-2 underline-offset-4 ml-1" href="#">Đăng ký ngay</a>
+</p>
+</div>
+</div>
+</main>
+<!-- Footer Component from JSON Context -->
+<footer class="w-full py-4 px-container-padding flex flex-col md:flex-row justify-between items-center gap-4 bg-surface border-t border-outline-variant">
+<div class="font-caption-xs text-caption-xs text-on-surface-variant">© 2024 Syncly Operations System. All rights reserved.</div>
+<div class="flex gap-6">
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary transition-colors" href="#">Terms of Service</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary transition-colors" href="#">Security</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary transition-colors" href="#">Status</a>
+</div>
+</footer>
+<script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const passwordIcon = document.getElementById('passwordIcon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                passwordIcon.innerText = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                passwordIcon.innerText = 'visibility';
+            }
+        }
+
+        // Form submission micro-interaction
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin" data-icon="progress_activity">progress_activity</span>';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = originalContent;
+                btn.disabled = false;
+                alert('Hệ thống đang xác thực thông tin đăng nhập của bạn...');
+            }, 1500);
+        });
+    </script>
+</body></html>
+
+<!-- Đăng ký tài khoản -->
+<!DOCTYPE html><html class="light" lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Syncly Ops - Đăng ký</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#003ab3",
+                        "primary": "#0037ab",
+                        "on-surface-variant": "#434655",
+                        "on-surface": "#191b24",
+                        "surface": "#faf8ff",
+                        "secondary-fixed-dim": "#ffb59a",
+                        "surface-tint": "#1850df",
+                        "error": "#ba1a1a",
+                        "bg-dark-elevated": "#1C2128",
+                        "surface-variant": "#e2e1ed",
+                        "surface-container-highest": "#e2e1ed",
+                        "primary-fixed": "#dce1ff",
+                        "bg-dark-secondary": "#161B22",
+                        "bg-dark-primary": "#0D1117",
+                        "secondary": "#a33800",
+                        "danger": "#DC2626",
+                        "secondary-fixed": "#ffdbce",
+                        "on-tertiary-fixed-variant": "#842500",
+                        "tertiary": "#7e2300",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "surface-container": "#ededf9",
+                        "tertiary-fixed": "#ffdbd0",
+                        "secondary-container": "#cd4800",
+                        "inverse-on-surface": "#f0f0fc",
+                        "on-primary-container": "#c7d1ff",
+                        "surface-container-high": "#e7e7f3",
+                        "on-secondary-fixed-variant": "#802a00",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-primary-fixed": "#001550",
+                        "on-secondary-fixed": "#370e00",
+                        "on-tertiary-fixed": "#3a0b00",
+                        "inverse-primary": "#b6c4ff",
+                        "surface-dim": "#d9d9e5",
+                        "on-secondary-container": "#fffbff",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#0f4cdb",
+                        "inverse-surface": "#2e3039",
+                        "warning": "#D97706",
+                        "background": "#faf8ff",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#a73100",
+                        "success": "#16A34A",
+                        "on-tertiary-container": "#ffc6b5",
+                        "outline-variant": "#c3c5d7",
+                        "border-dark": "#30363D",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb59e",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f3f2ff",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#191b24",
+                        "outline": "#747686"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "sidebar-width": "240px",
+                        "topbar-height": "56px",
+                        "container-padding": "24px",
+                        "base-unit": "4px",
+                        "sidebar-collapsed": "56px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["DM Sans"],
+                        "headline-xl": ["DM Sans"],
+                        "label-md": ["Inter"],
+                        "body-base": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-2xl": ["DM Sans"],
+                        "label-sm": ["Inter"],
+                        "headline-3xl": ["DM Sans"],
+                        "caption-xs": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "headline-xl": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["15px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "body-base": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "body-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "code-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "headline-2xl": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-sm": ["13px", {"lineHeight": "18px", "fontWeight": "500"}],
+                        "headline-3xl": ["36px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "caption-xs": ["11px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body {
+            background-color: #faf8ff;
+            font-family: 'Inter', sans-serif;
+        }
+        .auth-card {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+            border: 1px solid #e2e1ed;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .strength-bar {
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+<!-- Subtle Background Shader for Atmosphere -->
+<div class="fixed inset-0 -z-10 overflow-hidden opacity-40">
+
+</div>
+<!-- Main Content Canvas -->
+<main class="flex-grow flex items-center justify-center p-gutter">
+<div class="w-full max-w-[440px] bg-white dark:bg-bg-dark-secondary p-8 rounded-lg auth-card">
+<!-- Brand Anchor -->
+<div class="flex flex-col items-center mb-8">
+<div class="mb-4">
+<span class="font-headline-xl text-headline-xl font-bold text-primary dark:text-primary-fixed-dim">Syncly Ops</span>
+</div>
+<h1 class="font-headline-2xl text-headline-2xl text-on-surface mb-2">Bắt đầu với Syncly</h1>
+<p class="font-body-base text-body-base text-on-surface-variant text-center">Nền tảng vận hành đa sàn cho doanh nghiệp</p>
+</div>
+<!-- Signup Form -->
+<form class="space-y-4" onsubmit="return false;">
+<!-- Full Name -->
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant block" for="fullname">Họ và tên</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">person</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-sm text-body-sm outline-none" id="fullname" name="fullname" placeholder="Nguyễn Văn A" type="text">
+</div>
+</div>
+<!-- Business Email -->
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant block" for="email">Email công việc</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">mail</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-sm text-body-sm outline-none" id="email" name="email" placeholder="name@company.com" type="email">
+</div>
+</div>
+<!-- Password -->
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant block" for="password">Mật khẩu</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-sm text-body-sm outline-none" id="password" name="password" oninput="updateStrength(this.value)" placeholder="••••••••" type="password">
+</div>
+<!-- Password Strength Indicator -->
+<div class="p-3 bg-surface-container rounded border border-outline-variant/50 mt-2">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-[16px]">info</span>
+<span class="font-label-sm text-label-sm text-on-surface">Yêu cầu bảo mật:</span>
+</div>
+<ul class="space-y-1">
+<li class="flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-success text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            Ít nhất 8 ký tự
+                        </li>
+<li class="flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-outline text-[14px]">radio_button_unchecked</span>
+                            Bao gồm chữ cái, chữ số và ký tự đặc biệt
+                        </li>
+</ul>
+</div>
+</div>
+<!-- Confirm Password -->
+<div class="space-y-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant block" for="confirm_password">Xác nhận mật khẩu</label>
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px]">lock_reset</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-lowest border border-outline-variant rounded focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all font-body-sm text-body-sm outline-none" id="confirm_password" name="confirm_password" placeholder="••••••••" type="password">
+</div>
+</div>
+<!-- Agreement -->
+<div class="flex items-start gap-3 py-2">
+<input class="mt-1 h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary" id="terms" name="terms" type="checkbox">
+<label class="font-caption-xs text-caption-xs text-on-surface-variant leading-tight" for="terms">
+                        Tôi đồng ý với <a class="text-primary hover:underline transition-all" href="#">Điều khoản dịch vụ</a> và <a class="text-primary hover:underline transition-all" href="#">Chính sách bảo mật</a> của Syncly.
+                    </label>
+</div>
+<!-- CTA -->
+<button class="w-full py-3 bg-primary-container text-on-primary font-label-md text-label-md rounded hover:bg-primary transition-all active:opacity-80 flex items-center justify-center gap-2 mt-4 shadow-sm" type="submit">
+                    Tạo tài khoản
+                    <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+</button>
+</form>
+<!-- Footer Links -->
+<div class="mt-8 pt-6 border-t border-outline-variant dark:border-border-dark flex flex-col items-center">
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Đã có tài khoản? <a class="text-primary font-semibold hover:underline transition-all" href="#">Đăng nhập</a>
+</p>
+<div class="mt-6 flex gap-4 grayscale opacity-60">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+<span class="material-symbols-outlined text-[24px]">security</span>
+<span class="material-symbols-outlined text-[24px]">shield</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Component from JSON Anchor -->
+<footer class="w-full py-4 px-container-padding flex flex-col md:flex-row justify-between items-center gap-4 bg-surface dark:bg-bg-dark-primary border-t border-outline-variant dark:border-border-dark mt-auto">
+<div class="font-caption-xs text-caption-xs text-on-surface-variant dark:text-outline">
+            © 2024 Syncly Operations System. All rights reserved.
+        </div>
+<div class="flex gap-6">
+<a class="font-caption-xs text-caption-xs text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed-dim underline transition-all duration-200" href="#">Privacy Policy</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed-dim underline transition-all duration-200" href="#">Terms of Service</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed-dim underline transition-all duration-200" href="#">Security</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant dark:text-outline hover:text-primary dark:hover:text-primary-fixed-dim underline transition-all duration-200" href="#">Status</a>
+</div>
+</footer>
+<script>
+        function updateStrength(value) {
+            const meter = document.getElementById('strength-meter');
+            const text = document.getElementById('strength-text');
+
+            let strength = 0;
+            if (value.length > 5) strength += 25;
+            if (value.match(/[a-z]/) && value.match(/[A-Z]/)) strength += 25;
+            if (value.match(/\d/)) strength += 25;
+            if (value.match(/[^a-zA-Z\d]/)) strength += 25;
+
+            meter.style.width = strength + '%';
+
+            if (strength === 0) {
+                meter.className = 'h-full w-0 strength-bar bg-error';
+                text.innerText = 'Độ bảo mật: Thấp';
+                text.className = 'font-caption-xs text-caption-xs text-outline text-right';
+            } else if (strength <= 50) {
+                meter.className = 'h-full strength-bar bg-error';
+                text.innerText = 'Độ bảo mật: Yếu';
+                text.className = 'font-caption-xs text-caption-xs text-error text-right';
+            } else if (strength <= 75) {
+                meter.className = 'h-full strength-bar bg-warning';
+                text.innerText = 'Độ bảo mật: Trung bình';
+                text.className = 'font-caption-xs text-caption-xs text-warning text-right';
+            } else {
+                meter.className = 'h-full strength-bar bg-success';
+                text.innerText = 'Độ bảo mật: Mạnh';
+                text.className = 'font-caption-xs text-caption-xs text-success text-right';
+            }
+        }
+    </script>
+
+
+</body></html>
+
+<!-- Quên mật khẩu -->
+<!DOCTYPE html><html class="light" lang="vi"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Inter:wght@100..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#003ab3",
+                        "primary": "#0037ab",
+                        "on-surface-variant": "#434655",
+                        "on-surface": "#191b24",
+                        "surface": "#faf8ff",
+                        "secondary-fixed-dim": "#ffb59a",
+                        "surface-tint": "#1850df",
+                        "error": "#ba1a1a",
+                        "bg-dark-elevated": "#1C2128",
+                        "surface-variant": "#e2e1ed",
+                        "surface-container-highest": "#e2e1ed",
+                        "primary-fixed": "#dce1ff",
+                        "bg-dark-secondary": "#161B22",
+                        "bg-dark-primary": "#0D1117",
+                        "secondary": "#a33800",
+                        "danger": "#DC2626",
+                        "secondary-fixed": "#ffdbce",
+                        "on-tertiary-fixed-variant": "#842500",
+                        "tertiary": "#7e2300",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "surface-container": "#ededf9",
+                        "tertiary-fixed": "#ffdbd0",
+                        "secondary-container": "#cd4800",
+                        "inverse-on-surface": "#f0f0fc",
+                        "on-primary-container": "#c7d1ff",
+                        "surface-container-high": "#e7e7f3",
+                        "on-secondary-fixed-variant": "#802a00",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-primary-fixed": "#001550",
+                        "on-secondary-fixed": "#370e00",
+                        "on-tertiary-fixed": "#3a0b00",
+                        "inverse-primary": "#b6c4ff",
+                        "surface-dim": "#d9d9e5",
+                        "on-secondary-container": "#fffbff",
+                        "on-primary": "#ffffff",
+                        "primary-container": "#0f4cdb",
+                        "inverse-surface": "#2e3039",
+                        "warning": "#D97706",
+                        "background": "#faf8ff",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#a73100",
+                        "success": "#16A34A",
+                        "on-tertiary-container": "#ffc6b5",
+                        "outline-variant": "#c3c5d7",
+                        "border-dark": "#30363D",
+                        "on-error-container": "#93000a",
+                        "tertiary-fixed-dim": "#ffb59e",
+                        "surface-container-lowest": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-low": "#f3f2ff",
+                        "on-secondary": "#ffffff",
+                        "on-background": "#191b24",
+                        "outline": "#747686"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "sidebar-width": "240px",
+                        "topbar-height": "56px",
+                        "container-padding": "24px",
+                        "base-unit": "4px",
+                        "sidebar-collapsed": "56px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["DM Sans"],
+                        "headline-xl": ["DM Sans"],
+                        "label-md": ["Inter"],
+                        "body-base": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "code-sm": ["JetBrains Mono"],
+                        "headline-2xl": ["DM Sans"],
+                        "label-sm": ["Inter"],
+                        "headline-3xl": ["DM Sans"],
+                        "caption-xs": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "headline-xl": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "label-md": ["15px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "body-base": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "body-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "code-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "headline-2xl": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "label-sm": ["13px", {"lineHeight": "18px", "fontWeight": "500"}],
+                        "headline-3xl": ["36px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "caption-xs": ["11px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf8ff;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .auth-card {
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-center items-center p-gutter">
+<!-- Background subtle texture -->
+<div class="fixed inset-0 pointer-events-none opacity-[0.03] overflow-hidden">
+<svg height="100%" width="100%">
+<pattern height="40" id="grid" patternUnits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="currentColor" stroke-width="1"></path>
+</pattern>
+<rect fill="url(#grid)" height="100%" width="100%"></rect>
+</svg>
+</div>
+<main class="relative z-10 w-full max-w-[440px] flex flex-col items-center">
+<!-- Logo Section -->
+<div class="mb-8 flex flex-col items-center gap-2">
+<h1 class="font-headline-xl text-headline-xl font-bold text-primary">Syncly Ops</h1>
+</div>
+<!-- Main Auth Card -->
+<div class="w-full bg-white border border-outline-variant rounded-lg auth-card overflow-hidden">
+<div class="p-8 md:p-10 flex flex-col items-center text-center">
+<!-- Icon Header -->
+<div class="w-12 h-12 rounded-full bg-surface-container flex items-center justify-center mb-6 text-primary">
+<span class="material-symbols-outlined text-[28px]" data-icon="lock_reset">lock_reset</span>
+</div>
+<!-- Titles -->
+<h2 class="font-headline-2xl text-headline-2xl text-on-surface mb-2">Quên mật khẩu?</h2>
+<p class="font-body-base text-body-base text-on-surface-variant max-w-[320px] mb-8">
+                    Nhập email của bạn và chúng tôi sẽ gửi hướng dẫn đặt lại mật khẩu
+                </p>
+<!-- Form -->
+<form class="w-full space-y-6" id="forgot-password-form" onsubmit="return false;">
+<div class="space-y-1.5 text-left">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1" for="email">Email</label>
+<div class="relative">
+<input class="w-full h-11 px-4 bg-surface-container-lowest border border-outline-variant rounded-lg font-body-base text-body-base text-on-surface placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all duration-150" id="email" name="email" placeholder="name@company.com" required="" type="email">
+</div>
+</div>
+<!-- CTA Button -->
+<button class="w-full h-11 bg-primary text-on-primary font-label-md text-label-md rounded-lg hover:bg-primary-container transition-colors duration-100 flex items-center justify-center gap-2 active:opacity-80" id="submit-btn" type="submit">
+<span class="">Gửi link khôi phục</span>
+<span class="material-symbols-outlined text-[20px]" data-icon="arrow_forward">arrow_forward</span>
+</button>
+<div class="p-4 bg-surface-container rounded-lg border border-outline-variant/50">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-[16px]">info</span>
+<span class="font-label-sm text-label-sm text-on-surface">Yêu cầu mật khẩu mới:</span>
+</div>
+<ul class="space-y-1.5">
+<li class="flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-outline text-[14px]">radio_button_unchecked</span>
+                            Ít nhất 8 ký tự
+                        </li>
+<li class="flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-outline text-[14px]">radio_button_unchecked</span>
+                            Bao gồm chữ cái, chữ số và ký tự đặc biệt
+                        </li>
+</ul>
+</div></form>
+<!-- Success State (Hidden by default) -->
+<div class="hidden w-full space-y-4 py-4 animate-in fade-in zoom-in duration-300" id="success-message">
+<div class="flex items-center gap-3 p-4 bg-success/10 border border-success/20 rounded-lg text-success">
+<span class="material-symbols-outlined" data-icon="check_circle">check_circle</span>
+<p class="font-body-sm text-body-sm text-left">Email khôi phục đã được gửi thành công. Vui lòng kiểm tra hộp thư của bạn.</p>
+</div>
+</div>
+</div>
+<!-- Footer Action -->
+<div class="bg-surface-container-low border-t border-outline-variant p-5 text-center">
+<a class="inline-flex items-center gap-2 font-label-sm text-label-sm text-primary hover:underline transition-all" href="/login">
+<span class="material-symbols-outlined text-[18px]" data-icon="keyboard_backspace">keyboard_backspace</span>
+                    Quay lại Đăng nhập
+                </a>
+</div>
+</div>
+<!-- Additional Support Links -->
+<p class="mt-8 font-caption-xs text-caption-xs text-outline text-center">
+            Bạn cần hỗ trợ thêm? <a class="text-on-surface-variant hover:text-primary underline" href="#">Liên hệ trung tâm trợ giúp</a>
+</p>
+</main>
+<!-- Footer Copyright (from Shared Components) -->
+<footer class="fixed bottom-0 w-full py-4 px-container-padding flex flex-col md:flex-row justify-between items-center gap-4 border-t border-outline-variant bg-surface">
+<span class="font-caption-xs text-caption-xs text-on-surface-variant">© 2024 Syncly Operations System. All rights reserved.</span>
+<div class="flex gap-4">
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Privacy Policy</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Terms of Service</a>
+<a class="font-caption-xs text-caption-xs text-on-surface-variant hover:text-primary underline transition-all duration-200" href="#">Security</a>
+</div>
+</footer>
+<script>
+        // Micro-interaction for form submission
+        const form = document.getElementById('forgot-password-form');
+        const submitBtn = document.getElementById('submit-btn');
+        const successMsg = document.getElementById('success-message');
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Loading state
+            const originalContent = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = `
+                <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                <span>Đang xử lý...</span>
+            `;
+
+            // Simulate API call
+            setTimeout(() => {
+                form.classList.add('hidden');
+                successMsg.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }, 1200);
+        });
+    </script>
+
+
+</body></html>
+
+<!-- Đổi mật khẩu -->
+<!DOCTYPE html>
+
+<html class="light" lang="vi"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Đổi mật khẩu | Syncly Ops</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#434655",
+                        "warning": "#D97706",
+                        "tertiary": "#7e2300",
+                        "surface-variant": "#e2e1ed",
+                        "bg-dark-elevated": "#1C2128",
+                        "surface": "#faf8ff",
+                        "inverse-primary": "#b6c4ff",
+                        "on-secondary-fixed-variant": "#802a00",
+                        "error-container": "#ffdad6",
+                        "surface-dim": "#d9d9e5",
+                        "on-surface": "#191b24",
+                        "tertiary-fixed": "#ffdbd0",
+                        "bg-dark-primary": "#0D1117",
+                        "background": "#faf8ff",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#842500",
+                        "bg-dark-secondary": "#161B22",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-highest": "#e2e1ed",
+                        "error": "#ba1a1a",
+                        "success": "#16A34A",
+                        "primary": "#0037ab",
+                        "on-secondary-fixed": "#370e00",
+                        "surface-container-low": "#f3f2ff",
+                        "secondary-fixed": "#ffdbce",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-container": "#fffbff",
+                        "tertiary-container": "#a73100",
+                        "on-background": "#191b24",
+                        "on-tertiary-fixed": "#3a0b00",
+                        "primary-fixed": "#dce1ff",
+                        "outline-variant": "#c3c5d7",
+                        "inverse-on-surface": "#f0f0fc",
+                        "secondary-fixed-dim": "#ffb59a",
+                        "tertiary-fixed-dim": "#ffb59e",
+                        "secondary-container": "#cd4800",
+                        "on-primary-fixed": "#001550",
+                        "inverse-surface": "#2e3039",
+                        "on-error-container": "#93000a",
+                        "surface-container": "#ededf9",
+                        "primary-fixed-dim": "#b6c4ff",
+                        "on-primary-fixed-variant": "#003ab3",
+                        "secondary": "#a33800",
+                        "border-dark": "#30363D",
+                        "on-tertiary": "#ffffff",
+                        "surface-bright": "#faf8ff",
+                        "surface-tint": "#1850df",
+                        "surface-container-high": "#e7e7f3",
+                        "primary-container": "#0f4cdb",
+                        "on-primary-container": "#c7d1ff",
+                        "on-tertiary-container": "#ffc6b5",
+                        "danger": "#DC2626",
+                        "outline": "#747686",
+                        "on-primary": "#ffffff"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "gutter": "16px",
+                        "container-padding": "24px",
+                        "base-unit": "4px",
+                        "topbar-height": "56px",
+                        "sidebar-collapsed": "56px",
+                        "sidebar-width": "240px"
+                    },
+                    "fontFamily": {
+                        "headline-xl": ["DM Sans"],
+                        "headline-2xl": ["DM Sans"],
+                        "headline-3xl": ["DM Sans"],
+                        "body-base": ["Inter"],
+                        "label-md": ["Inter"],
+                        "headline-lg": ["DM Sans"],
+                        "code-sm": ["JetBrains Mono"],
+                        "body-sm": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "caption-xs": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-xl": ["22px", {"lineHeight": "28px", "fontWeight": "600"}],
+                        "headline-2xl": ["28px", {"lineHeight": "34px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                        "headline-3xl": ["36px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-base": ["14px", {"lineHeight": "22px", "fontWeight": "400"}],
+                        "label-md": ["15px", {"lineHeight": "24px", "fontWeight": "500"}],
+                        "headline-lg": ["18px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "code-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "body-sm": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "label-sm": ["13px", {"lineHeight": "18px", "fontWeight": "500"}],
+                        "caption-xs": ["11px", {"lineHeight": "16px", "fontWeight": "400"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #faf8ff;
+        }
+        .technical-grid {
+            background-image: radial-gradient(circle, #e2e1ed 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
+        .input-focus-ring:focus {
+            outline: none;
+            border-color: #0037ab;
+            box-shadow: 0 0 0 2px rgba(0, 55, 171, 0.15);
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen relative overflow-hidden bg-background">
+<!-- Background Technical Texture -->
+<div class="absolute inset-0 technical-grid opacity-30 pointer-events-none"></div>
+<div class="absolute top-0 right-0 p-8 pointer-events-none opacity-20">
+<span class="font-code-sm text-code-sm text-outline select-none">SYSTEM_AUTH_V2.04</span>
+</div>
+<!-- Main Content Container -->
+<main class="w-full max-w-[440px] px-gutter z-10">
+<div class="bg-surface-container-lowest border border-outline-variant shadow-sm rounded-lg overflow-hidden transition-all duration-300">
+<!-- Branding Header -->
+<div class="p-8 pb-0 flex flex-col items-center">
+<div class="flex items-center gap-2 mb-6">
+<div class="w-10 h-10 bg-primary-container rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-on-primary-container" style="font-variation-settings: 'FILL' 1;">sync_alt</span>
+</div>
+<span class="font-headline-xl text-headline-xl font-bold text-primary tracking-tight">Syncly Ops</span>
+</div>
+<h1 class="font-headline-2xl text-headline-2xl text-on-surface mb-2">Đổi mật khẩu</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center max-w-[280px]">
+                    Vui lòng nhập mật khẩu hiện tại và mật khẩu mới để cập nhật bảo mật tài khoản.
+                </p>
+</div>
+<!-- Form Content -->
+<form class="p-8 space-y-5" onsubmit="return false;">
+<!-- Current Password -->
+<div class="space-y-1.5">
+<label class="block font-label-sm text-label-sm text-on-surface-variant" for="current_password">Mật khẩu hiện tại</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px] group-focus-within:text-primary transition-colors">lock</span>
+<input class="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded font-body-base text-body-base input-focus-ring transition-all placeholder:text-outline/50" id="current_password" name="current_password" placeholder="••••••••" type="password"/>
+</div>
+</div>
+<!-- Divider with Label -->
+<div class="relative flex py-2 items-center">
+<div class="flex-grow border-t border-outline-variant/50"></div>
+<span class="flex-shrink mx-4 text-outline font-caption-xs text-caption-xs uppercase tracking-widest">Thông tin mới</span>
+<div class="flex-grow border-t border-outline-variant/50"></div>
+</div>
+<!-- New Password -->
+<div class="space-y-1.5">
+<label class="block font-label-sm text-label-sm text-on-surface-variant" for="new_password">Mật khẩu mới</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px] group-focus-within:text-primary transition-colors">key</span>
+<input class="w-full pl-10 pr-10 py-2.5 bg-surface border border-outline-variant rounded font-body-base text-body-base input-focus-ring transition-all placeholder:text-outline/50" id="new_password" name="new_password" placeholder="Tối thiểu 8 ký tự" type="password"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Confirm New Password -->
+<div class="space-y-1.5">
+<label class="block font-label-sm text-label-sm text-on-surface-variant" for="confirm_password">Xác nhận mật khẩu mới</label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-[20px] group-focus-within:text-primary transition-colors">verified_user</span>
+<input class="w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded font-body-base text-body-base input-focus-ring transition-all placeholder:text-outline/50" id="confirm_password" name="confirm_password" placeholder="Nhập lại mật khẩu mới" type="password"/>
+</div>
+</div>
+<!-- Requirements Badge -->
+<div class="p-3 bg-surface-container rounded border border-outline-variant/50">
+<div class="flex items-center gap-2 mb-2">
+<span class="material-symbols-outlined text-primary text-[16px]">info</span>
+<span class="font-label-sm text-label-sm text-on-surface">Yêu cầu bảo mật:</span>
+</div>
+<ul class="space-y-1">
+<li class="flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-success text-[14px]" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+                            Ít nhất 8 ký tự
+                        </li>
+<li class="flex items-center gap-2 font-caption-xs text-caption-xs text-on-surface-variant">
+<span class="material-symbols-outlined text-outline text-[14px]">radio_button_unchecked</span>
+                            Bao gồm chữ cái, chữ số và ký tự đặc biệt
+                        </li>
+</ul>
+</div>
+<!-- Actions -->
+<div class="space-y-3 pt-2">
+<button class="w-full bg-primary-container text-on-primary-container py-3 rounded font-label-md text-label-md hover:bg-primary transition-colors duration-200 active:opacity-80 flex items-center justify-center gap-2" type="submit">
+<span>Cập nhật mật khẩu</span>
+</button>
+<a class="w-full flex items-center justify-center gap-2 py-2.5 font-label-sm text-label-sm text-on-surface-variant hover:text-primary hover:bg-surface-container transition-all rounded group" href="#">
+<span class="material-symbols-outlined text-[18px] transition-transform group-hover:-translate-x-1">arrow_back</span>
+                        Quay lại Cài đặt
+                    </a>
+</div>
+</form>
+<!-- Footer Meta -->
+<div class="px-8 py-4 bg-surface-container-low border-t border-outline-variant/30 flex justify-between items-center">
+<span class="font-caption-xs text-caption-xs text-outline">Last login: 14 Oct, 09:21</span>
+<span class="font-caption-xs text-caption-xs text-outline">Secure Session: SSL/TLS</span>
+</div>
+</div>
+<!-- System Footer -->
+<footer class="mt-8 text-center space-y-4">
+<p class="font-caption-xs text-caption-xs text-outline">
+                © 2024 Syncly Operations System. All rights reserved.
+            </p>
+<div class="flex justify-center gap-6">
+<a class="font-caption-xs text-caption-xs text-outline hover:text-primary underline-offset-4 hover:underline" href="#">Privacy Policy</a>
+<a class="font-caption-xs text-caption-xs text-outline hover:text-primary underline-offset-4 hover:underline" href="#">Terms of Service</a>
+<a class="font-caption-xs text-caption-xs text-outline hover:text-primary underline-offset-4 hover:underline" href="#">Security</a>
+</div>
+</footer>
+</main>
+<!-- Visual Polish: Status Indicators -->
+<div class="fixed bottom-6 right-6 hidden lg:flex flex-col gap-2">
+<div class="flex items-center gap-3 px-4 py-2 bg-surface-container-highest/80 backdrop-blur border border-outline-variant rounded-full shadow-sm">
+<div class="w-2 h-2 rounded-full bg-success animate-pulse"></div>
+<span class="font-caption-xs text-caption-xs text-on-surface font-medium uppercase tracking-wider">Syncly Server: Online</span>
+</div>
+</div>
+<script>
+        // Simple micro-interactions
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.parentElement.parentElement.classList.add('scale-[1.01]');
+            });
+            input.addEventListener('blur', () => {
+                input.parentElement.parentElement.classList.remove('scale-[1.01]');
+            });
+        });
+
+        // Toggle Password Visibility Logic
+        const visibilityBtn = document.querySelector('button[type="button"]');
+        const passwordInput = document.getElementById('new_password');
+        
+        if (visibilityBtn && passwordInput) {
+            visibilityBtn.addEventListener('click', () => {
+                const isPassword = passwordInput.type === 'password';
+                passwordInput.type = isPassword ? 'text' : 'password';
+                visibilityBtn.children[0].textContent = isPassword ? 'visibility_off' : 'visibility';
+            });
+        }
+    </script>
+</body></html>
