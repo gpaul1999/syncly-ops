@@ -227,14 +227,14 @@ export default function Products() {
   const [selected, setSelected]   = useState(null)
   const [drawerOpen, setDrawerOpen] = useState(false)
 
-  const { data: rawProducts = [], isLoading: loading } = useProducts()
+  const { data: productsRes, isLoading: loading } = useProducts()
   const { mutate: updateProduct }  = useUpdateProduct()
   const { mutate: setInventory }   = useSetInventory()
   const { mutate: createProduct }  = useCreateProduct()
 
   const data = useMemo(
-    () => rawProducts.map((p, i) => normalizeProduct(p, i)),
-    [rawProducts],
+    () => (productsRes?.data ?? []).map((p, i) => normalizeProduct(p, i)),
+    [productsRes],
   )
 
   const statsCards = useMemo(() => [

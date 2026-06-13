@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { shopsApi, ordersApi, productsApi, shipmentsApi, reportsApi } from './api'
+import { shopsApi, ordersApi, productsApi, shipmentsApi, reportsApi, usersApi } from './api'
 
 // ── Shops ─────────────────────────────────────────────────────────────
 export function useShops() {
@@ -42,11 +42,28 @@ export function useOrder(id) {
   })
 }
 
+// ── Users ─────────────────────────────────────────────────────────────
+export function useMe() {
+  return useQuery({
+    queryKey: ['users', 'me'],
+    queryFn:  () => usersApi.me().then((r) => r.data),
+  })
+}
+
+export function useUpdateMe() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (data) => usersApi.update(data).then((r) => r.data),
+    onSuccess:  () => qc.invalidateQueries({ queryKey: ['users', 'me'] }),
+  })
+}
+
 // ── Products ──────────────────────────────────────────────────────────
+// Returns full response { data: [], meta: { limit, hasNext, nextCursor } }
 export function useProducts(params = {}) {
   return useQuery({
     queryKey: ['products', params],
-    queryFn:  () => productsApi.list(params).then((r) => r.data ?? []),
+    queryFn:  () => productsApi.list(params),
   })
 }
 

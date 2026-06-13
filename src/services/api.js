@@ -23,9 +23,22 @@ function redirectToLogin() {
   window.location.href = '/login'
 }
 
+const delay = (ms) => new Promise((res) => setTimeout(res, ms))
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
   if (token) config.headers.Authorization = `Bearer ${token}`
+
+  // Auto-attach Idempotency-Key for POST requests to resource endpoints
+  if (
+    config.method === 'post' &&
+    !config.url.startsWith('/auth') &&
+    !config.url.startsWith('/webhooks') &&
+    !config.headers['Idempotency-Key']
+  ) {
+    config.headers['Idempotency-Key'] = crypto.randomUUID()
+  }
+
   return config
 })
 
@@ -33,6 +46,15 @@ api.interceptors.response.use(
   (res) => res.data,
   async (err) => {
     const original = err.config
+
+    // Handle 429 — wait Retry-After then retry once
+    if (err.response?.status === 429 && !original._retried429) {
+      const retryAfter = parseInt(err.response.headers['retry-after'] ?? '60', 10)
+      original._retried429 = true
+      await delay(retryAfter * 1000)
+      return api(original)
+    }
+
     if (err.response?.status !== 401 || original._retry) {
       return Promise.reject(err)
     }
@@ -133,6 +155,12 @@ export const notificationsApi = {
   updateChannel:  (channel, data) => api.put(`/notifications/settings/${channel}`, data),
   deleteChannel:  (channel)       => api.delete(`/notifications/settings/${channel}`),
   test:           (channel)       => api.post(`/notifications/settings/${channel}/test`),
+}
+
+// ── Users ─────────────────────────────────────────────────────────────
+export const usersApi = {
+  me:     ()     => api.get('/users/me'),
+  update: (data) => api.put('/users/me', data),
 }
 
 // ── Reports ───────────────────────────────────────────────────────────

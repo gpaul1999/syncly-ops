@@ -52,12 +52,12 @@ function StockCell({ productId, value, lowStockThreshold, onSave }) {
 export default function Inventory() {
   const [search, setSearch] = useState('')
 
-  const { data: rawProducts = [], isLoading: loading } = useProducts()
+  const { data: productsRes, isLoading: loading } = useProducts()
   const { mutate: setInventory } = useSetInventory()
 
   const items = useMemo(
-    () => rawProducts.map((p, i) => normalizeProduct(p, i)),
-    [rawProducts],
+    () => (productsRes?.data ?? []).map((p, i) => normalizeProduct(p, i)),
+    [productsRes],
   )
 
   const filtered = useMemo(
