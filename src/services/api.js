@@ -29,7 +29,7 @@ function redirectToLogin() {
 const delay = (ms) => new Promise((res) => setTimeout(res, ms))
 
 // Endpoints that don't require a Bearer token
-const UNAUTHED_PATHS = ['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/refresh']
+const UNAUTHED_PATHS = ['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/reset-password', '/auth/refresh']
 const isUnauthed = (url) => UNAUTHED_PATHS.some((p) => url.startsWith(p))
 
 api.interceptors.request.use((config) => {
@@ -134,6 +134,7 @@ export const authApi = {
   register:       (data) => api.post('/auth/register', data),
   changePassword: (data) => api.put('/auth/password', data),
   forgotPassword: (data) => api.post('/auth/forgot-password', data),
+  resetPassword:  (data) => api.post('/auth/reset-password', data),
 }
 
 // ── Shops ─────────────────────────────────────────────────────────────

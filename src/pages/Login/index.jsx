@@ -120,7 +120,8 @@ export default function Login() {
   const { login } = useApp()
   const navigate = useNavigate()
   const location = useLocation()
-  const justRegistered = location.state?.registered === true
+  const justRegistered   = location.state?.registered === true
+  const passwordReset    = location.state?.passwordReset === true
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -162,6 +163,11 @@ export default function Login() {
           {justRegistered && (
             <div style={{ padding: '10px 12px', borderRadius: 6, background: '#dcfce7', color: '#166534', fontSize: 13, marginBottom: 16, border: '1px solid #bbf7d0' }}>
               Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.
+            </div>
+          )}
+          {passwordReset && (
+            <div style={{ padding: '10px 12px', borderRadius: 6, background: '#dcfce7', color: '#166534', fontSize: 13, marginBottom: 16, border: '1px solid #bbf7d0' }}>
+              Đặt lại mật khẩu thành công! Vui lòng đăng nhập với mật khẩu mới.
             </div>
           )}
           {error && <div style={S.error}>{error}</div>}
