@@ -8,6 +8,7 @@ import {
 import StatusBadge from '../../components/ui/StatusBadge'
 import PlatformBadge from '../../components/ui/PlatformBadge'
 import TableSkeleton from '../../components/ui/TableSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 import { useApp } from '../../store'
 import { useOrders, useShops } from '../../services/hooks'
 import { normalizeOrder, buildShopsMap } from '../../services/adapters'
@@ -910,9 +911,7 @@ export default function Orders() {
                     <OrderCard key={order.id} order={order} onClick={() => openOrder(order)} />
                   ))
                 : (
-                  <div style={{ textAlign: 'center', padding: '48px 0', color: 'var(--color-outline)' }}>
-                    Không có đơn hàng nào
-                  </div>
+                  <EmptyState compact title="Không có đơn hàng nào" description="Thử thay đổi bộ lọc hoặc tab trạng thái" />
                 )
             }
           </div>
@@ -937,7 +936,7 @@ export default function Orders() {
                 style: { padding: '8px 16px', borderTop: '1px solid var(--color-outline-variant)', margin: 0 },
               }}
               style={{ fontSize: 13, display: loading ? 'none' : undefined }}
-              locale={{ emptyText: 'Không có đơn hàng' }}
+              locale={{ emptyText: <EmptyState compact title="Không có đơn hàng nào" description="Thử thay đổi bộ lọc hoặc tab trạng thái" /> }}
             />
           </>
         )}

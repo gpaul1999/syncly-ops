@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import { Table, Input, Select } from 'antd'
 import { Search, Filter, Package, AlertTriangle, AlertCircle, TrendingUp } from 'lucide-react'
 import TableSkeleton from '../../components/ui/TableSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 import toast from '../../hooks/useToast'
 import { useProducts, useSetInventory } from '../../services/hooks'
 import { normalizeProduct } from '../../services/adapters'
@@ -243,7 +244,7 @@ export default function Inventory() {
             ),
             style: { padding: '8px 16px', borderTop: '1px solid var(--color-outline-variant)', margin: 0 },
           }}
-          locale={{ emptyText: 'Chưa có sản phẩm' }}
+          locale={{ emptyText: <EmptyState compact icon={Package} title="Chưa có sản phẩm" description="Kết nối sàn để đồng bộ dữ liệu tồn kho" /> }}
         />
         <style>{`
           .inventory-row-warning > td { background: rgba(217,119,6,0.04) !important; }

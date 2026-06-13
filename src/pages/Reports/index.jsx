@@ -10,6 +10,7 @@ import {
   CheckCircle, RotateCcw, Download, Calendar,
 } from 'lucide-react'
 import PlatformBadge from '../../components/ui/PlatformBadge'
+import EmptyState from '../../components/ui/EmptyState'
 import { useDashboard, useRevenue, useTopProducts } from '../../services/hooks'
 import dayjs from 'dayjs'
 
@@ -258,7 +259,7 @@ export default function Reports() {
           pagination={false}
           size="middle"
           style={{ fontSize: 13 }}
-          locale={{ emptyText: 'Chưa có dữ liệu' }}
+          locale={{ emptyText: <EmptyState compact title="Chưa có dữ liệu" description="Không có đơn nào trong kỳ báo cáo được chọn" /> }}
         />
       </div>
     </div>

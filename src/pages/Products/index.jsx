@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import PlatformBadge from '../../components/ui/PlatformBadge'
 import TableSkeleton from '../../components/ui/TableSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 import toast from '../../hooks/useToast'
 import { useApp } from '../../store'
 import { useProducts, useUpdateProduct, useSetInventory, useCreateProduct } from '../../services/hooks'
@@ -334,7 +335,7 @@ export default function Products() {
             pagination={{ pageSize: 10, showTotal: (total) => `${total} sản phẩm`, style: { padding: '10px 16px' } }}
             size="middle"
             onRow={(row) => ({ onClick: () => handleEdit(row), style: { cursor: 'pointer' } })}
-            locale={{ emptyText: 'Không tìm thấy sản phẩm' }}
+            locale={{ emptyText: <EmptyState compact icon={Package} title="Không tìm thấy sản phẩm" description="Thử tìm kiếm với từ khóa khác" /> }}
           />
         )}
       </div>

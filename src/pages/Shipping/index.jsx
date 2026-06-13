@@ -9,6 +9,7 @@ import { shipmentStatusConfig, carriers } from '../../data/mockData'
 import PlatformBadge from '../../components/ui/PlatformBadge'
 import CreateShipmentModal from '../../components/CreateShipmentModal'
 import TableSkeleton from '../../components/ui/TableSkeleton'
+import EmptyState from '../../components/ui/EmptyState'
 import { useShipments } from '../../services/hooks'
 import { normalizeShipment } from '../../services/adapters'
 
@@ -361,7 +362,7 @@ export default function Shipping() {
           }}
           size="middle"
           style={{ fontSize: 13, display: loading ? 'none' : undefined }}
-          locale={{ emptyText: 'Không có vận đơn nào' }}
+          locale={{ emptyText: <EmptyState compact icon={Truck} title="Không có vận đơn nào" description="Tạo vận đơn mới để bắt đầu theo dõi" /> }}
         />
       </div>
 
