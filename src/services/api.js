@@ -1,11 +1,14 @@
 import axios from 'axios'
 
-const BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const BASE = import.meta.env.VITE_API_URL || ''
 
 const api = axios.create({
   baseURL: `${BASE}/api/v1`,
   timeout: 15000,
-  headers: { 'Content-Type': 'application/json' },
+  headers: {
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+  },
 })
 
 // ── Token refresh queue ────────────────────────────────────────────────
@@ -83,7 +86,7 @@ api.interceptors.response.use(
       const { data } = await axios.post(
         `${BASE}/api/v1/auth/refresh`,
         null,
-        { headers: { 'X-Refresh-Token': refreshToken } },
+        { headers: { 'X-Refresh-Token': refreshToken, 'X-Requested-With': 'XMLHttpRequest' } },
       )
       const { accessToken, refreshToken: newRefresh } = data.data
       localStorage.setItem('access_token', accessToken)

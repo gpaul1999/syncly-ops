@@ -2,7 +2,6 @@ import { useState, useMemo } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2, Circle, Info } from 'lucide-react'
 import { authApi } from '../../services/api'
-import { useApp } from '../../store'
 
 const S = {
   page: {
@@ -114,7 +113,6 @@ export default function Register() {
   const [agreed, setAgreed]       = useState(false)
   const [loading, setLoading]     = useState(false)
   const [error, setError]         = useState('')
-  const { login } = useApp()
   const navigate = useNavigate()
 
   const handleSubmit = async (e) => {
@@ -123,9 +121,8 @@ export default function Register() {
     if (!agreed) { setError('Vui lòng đồng ý với điều khoản dịch vụ.'); return }
     setLoading(true); setError('')
     try {
-      const res = await authApi.register({ email, password })
-      login(res.data.accessToken, res.data.refreshToken, email, fullName)
-      navigate('/dashboard', { replace: true })
+      await authApi.register({ email, password, fullName })
+      navigate('/login', { replace: true, state: { registered: true } })
     } catch (err) {
       const code = err.response?.data?.error?.code
       setError(

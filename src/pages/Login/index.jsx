@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { Eye, EyeOff, ArrowRight } from 'lucide-react'
 import { authApi } from '../../services/api'
 import { useApp } from '../../store'
@@ -119,6 +119,8 @@ export default function Login() {
   const [error, setError]       = useState('')
   const { login } = useApp()
   const navigate = useNavigate()
+  const location = useLocation()
+  const justRegistered = location.state?.registered === true
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -157,6 +159,11 @@ export default function Login() {
             <p style={S.sub}>Đăng nhập vào hệ thống vận hành của bạn</p>
           </div>
 
+          {justRegistered && (
+            <div style={{ padding: '10px 12px', borderRadius: 6, background: '#dcfce7', color: '#166534', fontSize: 13, marginBottom: 16, border: '1px solid #bbf7d0' }}>
+              Đăng ký thành công! Vui lòng đăng nhập để tiếp tục.
+            </div>
+          )}
           {error && <div style={S.error}>{error}</div>}
 
           <form onSubmit={handleSubmit}>
