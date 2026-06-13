@@ -28,16 +28,20 @@ function redirectToLogin() {
 
 const delay = (ms) => new Promise((res) => setTimeout(res, ms))
 
+// Endpoints that don't require a Bearer token
+const UNAUTHED_PATHS = ['/auth/login', '/auth/register', '/auth/forgot-password', '/auth/refresh']
+const isUnauthed = (url) => UNAUTHED_PATHS.some((p) => url.startsWith(p))
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
-  if (token && !config.url.startsWith('/auth')) {
+  if (token && !isUnauthed(config.url)) {
     config.headers.Authorization = `Bearer ${token}`
   }
 
   // Auto-attach Idempotency-Key for POST requests to resource endpoints
   if (
     config.method === 'post' &&
-    !config.url.startsWith('/auth') &&
+    !isUnauthed(config.url) &&
     !config.url.startsWith('/webhooks') &&
     !config.headers['Idempotency-Key']
   ) {
@@ -60,7 +64,20 @@ api.interceptors.response.use(
       return api(original)
     }
 
-    if (err.response?.status !== 401 || original._retry) {
+    // Not a 401 — let caller handle it
+    if (err.response?.status !== 401) {
+      return Promise.reject(err)
+    }
+
+    // 401 on auth endpoints (wrong credentials etc.) — let page handle it
+    if (isUnauthed(original.url)) {
+      return Promise.reject(err)
+    }
+
+    // 401 after retry → refresh didn't help → force login
+    if (original._retry) {
+      processQueue(new Error('session_expired'), null)
+      redirectToLogin()
       return Promise.reject(err)
     }
 
@@ -68,10 +85,15 @@ api.interceptors.response.use(
     if (isRefreshing) {
       return new Promise((resolve, reject) => {
         failedQueue.push({ resolve, reject })
-      }).then((token) => {
-        original.headers.Authorization = `Bearer ${token}`
-        return api(original)
       })
+        .then((token) => {
+          original.headers.Authorization = `Bearer ${token}`
+          return api(original)
+        })
+        .catch(() => {
+          redirectToLogin()
+          return Promise.reject(err)
+        })
     }
 
     original._retry = true
@@ -93,7 +115,6 @@ api.interceptors.response.use(
       const { accessToken, refreshToken: newRefresh } = data.data
       localStorage.setItem('access_token', accessToken)
       localStorage.setItem('refresh_token', newRefresh)
-      api.defaults.headers.common.Authorization = `Bearer ${accessToken}`
       processQueue(null, accessToken)
       original.headers.Authorization = `Bearer ${accessToken}`
       return api(original)
