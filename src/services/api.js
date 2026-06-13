@@ -30,7 +30,9 @@ const delay = (ms) => new Promise((res) => setTimeout(res, ms))
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (token && !config.url.startsWith('/auth')) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
 
   // Auto-attach Idempotency-Key for POST requests to resource endpoints
   if (
